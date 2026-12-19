@@ -1,29 +1,46 @@
 import { writeFileSync, chmodSync, mkdirSync, readFileSync, statSync } from "node:fs";
 
-const card = `4-Minute Peanut Butter Ramen (costs 90 cents, tastes like takeout)
-Ingredients: 1 pack instant ramen (discard flavor packet), 2 tbsp peanut butter, 1 tbsp soy sauce, 1 tsp honey, 1/2 tsp red pepper flakes.
-1. Boil noodles for 3 minutes.
-2. While boiling, whisk peanut butter, soy sauce, honey, and pepper flakes in your eating bowl.
-3. Scoop 3 tbsp hot noodle water into the bowl and stir until glossy.
-4. Drain noodles and toss straight into the sauce.
-Pro tip: Never put peanut butter in a hot pot; it seizes and turns grainy, so always build the sauce in the cold bowl.`;
+const title = "5-Minute Savory Peanut-Soy Ramen";
+const ingredients =
+  "Ingredients: 1 pack (85g) instant ramen (discard seasoning), 1.5 tbsp (24g) smooth peanut butter, 1 tbsp (15ml) soy sauce, 1 tsp (5ml) toasted sesame oil, 1 tsp (5ml) rice vinegar, 1/2 tsp chili crisp or flakes, 60ml hot noodle water.";
+const steps = [
+  "1. Whisk peanut butter, soy sauce, sesame oil, vinegar, and chili in your serving bowl until a thick paste forms.",
+  "2. Boil noodles 3 minutes; ladle 60ml starchy cooking water directly into the bowl.",
+  "3. Whisk briskly until the paste emulsifies into a creamy, pourable sauce.",
+  "4. Drain noodles, drop them into the bowl, and toss until evenly coated.",
+];
+const tip =
+  "Pro Tip: Add the hot noodle water 2 tablespoons at a time while whisking—dumping it all at once makes the peanut butter seize.";
 
-if (card.length < 1 || card.length > 1000) {
-  throw new Error(`card length ${card.length} outside 1..1000 cap`);
+const card = [title, ingredients, "Method:", ...steps, tip].join("\n");
+
+if (card.length < 600 || card.length > 950) {
+  throw new Error(`card length ${card.length} outside 600..950 gate`);
 }
 const cardLines = card.split("\n");
-if (cardLines.length !== 7 || cardLines.some((line) => line.trim().length === 0)) {
-  throw new Error("card must be exactly 7 non-empty lines");
+if (cardLines.length !== 8 || cardLines.some((line) => line.trim().length === 0)) {
+  throw new Error("card must be exactly 8 non-empty lines");
 }
 if (!cardLines[1].startsWith("Ingredients: ")) {
   throw new Error("card line 2 must list ingredients");
 }
-for (const step of ["1. ", "2. ", "3. ", "4. "]) {
-  if (!cardLines.some((line) => line.startsWith(step))) {
-    throw new Error(`card missing step ${step.trim()}`);
+if (cardLines[2] !== "Method:") {
+  throw new Error("card line 3 must be the method header");
+}
+steps.forEach((step, i) => {
+  if (cardLines[3 + i] !== step || !step.startsWith(`${i + 1}. `)) {
+    throw new Error(`card step ${i + 1} out of order`);
+  }
+});
+for (const measure of ["85g", "24g", "15ml", "5ml", "60ml"]) {
+  if (!ingredients.includes(measure)) {
+    throw new Error(`card ingredients missing measure ${measure}`);
   }
 }
-if (!cardLines[6].startsWith("Pro tip: ")) {
+if (card.endsWith("\n") || card.includes("\r")) {
+  throw new Error("card must use bare LF line breaks with no trailing newline");
+}
+if (!cardLines[7].startsWith("Pro Tip: ")) {
   throw new Error("card last line must be the pro tip");
 }
 
